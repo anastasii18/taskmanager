@@ -1,0 +1,22 @@
+version: '3'
+
+tasks:
+  up:
+    desc: "Поднять сервис taskmanager со всеми зависимостями"
+    dir: ./compose
+    cmds:
+      - echo "[task] Поднимаем инфраструктуру..."
+      - docker compose up --build --detach
+
+  down:
+    desc: "Остановить и удалить все контейнеры"
+    dir: ./compose
+    cmds:
+      - echo "[task] Останавливаем инфраструктуру..."
+      - docker compose down
+
+  logs:
+    desc: "Посмотреть логи приложения"
+    dir: ./compose
+    cmds:
+      - docker compose logs -f app
