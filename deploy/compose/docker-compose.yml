@@ -1,0 +1,56 @@
+services:
+  app:
+    build:
+      context: ../..
+      dockerfile: Dockerfile
+    container_name: taskmanager-app
+    ports:
+      - "8080:8080"
+    env_file:
+      - ../../.env
+    environment:
+      - MYSQL_DSN=root:secret@tcp(mysql:3306)/taskdb?parseTime=true
+      - REDIS_ADDRESS=redis:6379
+    depends_on:
+      mysql:
+        condition: service_healthy # Ждем полной загрузки БД
+      redis:
+        condition: service_started
+    networks:
+      - task-network
+
+  mysql:
+    image: mysql:8.0
+    container_name: taskmanager-mysql
+    ports:
+      - "3306:3306"
+    environment:
+      - MYSQL_ROOT_PASSWORD=secret
+      - MYSQL_DATABASE=taskdb
+    volumes:
+      - mysql-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-psecret"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    networks:
+      - task-network
+
+  redis:
+    image: redis:7-alpine
+    container_name: taskmanager-redis
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis-data:/data
+    networks:
+      - task-network
+
+volumes:
+  mysql-data:
+  redis-data:
+
+networks:
+  task-network:
+    driver: bridge
